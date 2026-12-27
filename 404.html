@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Page not found · Saugat Pokhrel</title>
+  <script>
+    // GitHub Pages serves this file for old clean page links.
+    const routes = ['about', 'education', 'work', 'interests', 'contact', 'edit'];
+    const parts = location.pathname.split('/').filter(Boolean);
+    const route = parts[parts.length - 1];
+    if (routes.includes(route)) {
+      const base = '/' + parts.slice(0, -1).join('/') + (parts.length > 1 ? '/' : '');
+      location.replace(base + location.search + '#/' + route);
+    }
+  </script>
+</head>
+<body>
+  <h1>Page not found</h1>
+  <p>Please return to the <a href="./">home page</a>.</p>
+</body>
+</html>

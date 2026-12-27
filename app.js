@@ -14,7 +14,17 @@ let content = { ...fallback };
 localStorage.removeItem('saugatPersonalSite');
 try { const response = await fetch('/content.json'); if (response.ok) { const saved = await response.json(); content = { ...fallback, ...saved, socials:{ ...fallback.socials, ...saved.socials }, programmingLanguages:saved.programmingLanguages || fallback.programmingLanguages }; } } catch {}
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const page = location.pathname.replace(/\/$/, '') || '/';
+const currentPage = () => {
+  const route = location.hash.startsWith('#/') ? location.hash.slice(1) : location.pathname;
+  return route.replace(/\/$/, '') || '/';
+};
+const page = currentPage();
+// Reload the view when the route changes, including browser back and forward.
+addEventListener('hashchange', () => {
+  if (currentPage() !== page) {
+    location.reload();
+  }
+});
 const cookieConsentPanel = document.querySelector('#cookie-consent');
 const cookieConsentKey = 'saugat_cookie_consent';
 const readCookie = name => document.cookie.split('; ').find(value => value.startsWith(`${name}=`))?.split('=').slice(1).join('=') || '';
@@ -76,10 +86,10 @@ const socialCards = () => socials.filter(([key]) => content.socials?.[key]).map(
 
 function home() {
   const current = content.education[0] || { title: 'Bachelor of Computer Applications', place: 'Butwal Kalika Campus · Butwal, Nepal', date: '2026 — 2030 expected', detail: 'First-year student learning the foundations of computing.' };
-  return `<section class="hero" id="top"><div class="moon" aria-hidden="true"></div>${content.portrait ? `<figure class="hero-portrait reveal"><img src="${esc(content.portrait)}" alt="Portrait of ${esc(content.name)}"><figcaption><span class="seal tiny">SP</span><span>${esc(content.name)} <i>— BCA student</i></span></figcaption></figure>` : ''}<svg class="torii" viewBox="0 0 500 460" fill="none" aria-hidden="true"><path d="M54 60Q250 100 446 60M82 112Q250 145 418 112M140 120V445M360 120V445M80 130H420M120 418H380" stroke="#dc4937" stroke-width="19"/><path d="M157 144V440M343 144V440" stroke="#211a17" stroke-width="11"/></svg><span class="petal" style="left:15%;animation-duration:13s;animation-delay:-3s">✿</span><span class="petal" style="left:69%;animation-duration:17s;animation-delay:-8s">✿</span><span class="petal" style="left:42%;animation-duration:15s;animation-delay:-11s">✿</span><div class="hero-copy"><div class="eyebrow reveal">${esc(content.location)} <span class="red">·</span> ${esc(content.role)}</div><h1 class="reveal">Learning<br>by making<span>学</span></h1><p class="hero-sub reveal">${esc(content.intro)}</p><div class="actions reveal"><a class="btn primary" href="/interests">Explore my world <span>↗</span></a><a class="btn" href="/about">A little about me <span>↓</span></a></div></div><div class="hero-bottom"><p>Student / curious mind / learning<br>Based in Lumbini, Nepal</p><a class="scroll-cue" href="#intro">Scroll to explore <i></i></a></div></section>
-  <section class="section" id="intro"><div class="section-header"><span class="index">01</span><h2>A little about me</h2><span class="rule"></span><span class="kicker">私について</span></div><div class="intro-grid"><p class="intro-large reveal">Curious by nature.<br><em>Learning as I go.</em></p><p class="intro-note reveal">${esc(content.intro)} When I’m not studying, I’m usually gaming, listening to music, cooking, or tinkering with PCs.</p></div><div class="stats reveal"><div class="stat"><strong>BCA</strong><span>What I’m studying</span></div><div class="stat"><strong>3</strong><span>Languages I speak</span></div><div class="stat"><strong>${String(content.hobbies.length).padStart(2, '0')}</strong><span>Things I enjoy</span></div></div><p><a class="kicker" href="/about">More about me ↗</a></p></section>
-  <section class="section"><div class="section-header"><span class="index">02</span><h2>Where I’m learning</h2><span class="rule"></span><a class="kicker" href="/education">Education ↗</a></div><div class="timeline">${educationRows()}</div></section>
-  <section class="section"><div class="section-header"><span class="index">03</span><h2>Code I’m learning</h2><span class="rule"></span><a class="kicker" href="/interests">Skills & hobbies ↗</a></div><div class="language-grid">${programmingCards()}</div><div class="section-header" style="margin-top:92px"><span class="index">04</span><h2>Other skills I’m building</h2><span class="rule"></span></div><div class="skills">${skillTags()}</div></section>
+  return `<section class="hero" id="top"><div class="moon" aria-hidden="true"></div>${content.portrait ? `<figure class="hero-portrait reveal"><img src="${esc(content.portrait)}" alt="Portrait of ${esc(content.name)}"><figcaption><span class="seal tiny">SP</span><span>${esc(content.name)} <i>— BCA student</i></span></figcaption></figure>` : ''}<svg class="torii" viewBox="0 0 500 460" fill="none" aria-hidden="true"><path d="M54 60Q250 100 446 60M82 112Q250 145 418 112M140 120V445M360 120V445M80 130H420M120 418H380" stroke="#dc4937" stroke-width="19"/><path d="M157 144V440M343 144V440" stroke="#211a17" stroke-width="11"/></svg><span class="petal" style="left:15%;animation-duration:13s;animation-delay:-3s">✿</span><span class="petal" style="left:69%;animation-duration:17s;animation-delay:-8s">✿</span><span class="petal" style="left:42%;animation-duration:15s;animation-delay:-11s">✿</span><div class="hero-copy"><div class="eyebrow reveal">${esc(content.location)} <span class="red">·</span> ${esc(content.role)}</div><h1 class="reveal">Learning<br>by making<span>学</span></h1><p class="hero-sub reveal">${esc(content.intro)}</p><div class="actions reveal"><a class="btn primary" href="#/interests">Explore my world <span>↗</span></a><a class="btn" href="#/about">A little about me <span>↓</span></a></div></div><div class="hero-bottom"><p>Student / curious mind / learning<br>Based in Lumbini, Nepal</p><a class="scroll-cue" href="#intro" data-scroll-to="intro">Scroll to explore <i></i></a></div></section>
+  <section class="section" id="intro"><div class="section-header"><span class="index">01</span><h2>A little about me</h2><span class="rule"></span><span class="kicker">私について</span></div><div class="intro-grid"><p class="intro-large reveal">Curious by nature.<br><em>Learning as I go.</em></p><p class="intro-note reveal">${esc(content.intro)} When I’m not studying, I’m usually gaming, listening to music, cooking, or tinkering with PCs.</p></div><div class="stats reveal"><div class="stat"><strong>BCA</strong><span>What I’m studying</span></div><div class="stat"><strong>3</strong><span>Languages I speak</span></div><div class="stat"><strong>${String(content.hobbies.length).padStart(2, '0')}</strong><span>Things I enjoy</span></div></div><p><a class="kicker" href="#/about">More about me ↗</a></p></section>
+  <section class="section"><div class="section-header"><span class="index">02</span><h2>Where I’m learning</h2><span class="rule"></span><a class="kicker" href="#/education">Education ↗</a></div><div class="timeline">${educationRows()}</div></section>
+  <section class="section"><div class="section-header"><span class="index">03</span><h2>Code I’m learning</h2><span class="rule"></span><a class="kicker" href="#/interests">Skills & hobbies ↗</a></div><div class="language-grid">${programmingCards()}</div><div class="section-header" style="margin-top:92px"><span class="index">04</span><h2>Other skills I’m building</h2><span class="rule"></span></div><div class="skills">${skillTags()}</div></section>
   <section class="section"><div class="section-header"><span class="index">05</span><h2>Outside of class</h2><span class="rule"></span></div><div class="hobby-grid">${hobbyCards()}</div></section>
   <section class="section"><div class="section-header"><span class="index">06</span><h2>Find me around the web</h2><span class="rule"></span></div><div class="social-grid">${socialCards()}</div></section>`;
 }
@@ -110,6 +120,14 @@ function editor() {
 
 const routes = { '/': home, '/about': about, '/education': educationPage, '/work': educationPage, '/interests': interests, '/contact': contact, '/edit': adminLogin };
 app.innerHTML = (routes[page] || home)();
+document.querySelectorAll('[data-scroll-to]').forEach(link => {
+  link.addEventListener('click', event => {
+    const target = document.getElementById(link.dataset.scrollTo);
+    if (!target) return;
+    event.preventDefault();
+    target.scrollIntoView({ behavior: 'smooth' });
+  });
+});
 const siteLoader = document.querySelector('#site-loader');
 if (siteLoader) {
   setTimeout(() => siteLoader.classList.add('is-opening'), 50);
