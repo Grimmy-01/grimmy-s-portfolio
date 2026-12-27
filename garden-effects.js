@@ -62,7 +62,7 @@
 
   const cat = document.querySelector('.garden-cat');
   const pause = document.querySelector('.garden-cat-toggle');
-  let paused = false;
+  let paused = false, catFraction = 0, lastScroll = scrollY, scrollTimer = 0, progressFrame = 0;
   try { paused = localStorage.getItem('gardenCatPaused') === 'true'; } catch {}
   function syncPause() {
     if (!cat || !pause) return;
@@ -75,16 +75,38 @@
   pause?.addEventListener('click', () => {
     paused = !paused;
     syncPause();
+    updateProgress();
     try { localStorage.setItem('gardenCatPaused', String(paused)); } catch {}
   });
 
   const progress = document.querySelector('.scroll-progress');
   function updateProgress() {
-    if (!progress) return;
     const max = document.documentElement.scrollHeight - innerHeight;
-    progress.style.width = (max > 0 ? Math.min(100, Math.max(0, scrollY / max * 100)) : 0) + '%';
+    const fraction = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+    if (progress) progress.style.width = (fraction * 100) + '%';
+    if (!cat) return;
+    if (!paused) catFraction = fraction;
+    const scene = cat.querySelector('.garden-cat-scene');
+    const travel = Math.max(0, innerWidth - (scene?.getBoundingClientRect().width || 160) - 80);
+    cat.style.setProperty('--cat-position', (8 + catFraction * travel) + 'px');
+    cat.style.setProperty('--scroll-percent', (fraction * 100) + '%');
+    cat.classList.toggle('is-near-end', !paused && catFraction > .96);
+    const label = cat.querySelector('.garden-scroll-label');
+    if (label) label.textContent = Math.round(fraction * 100) + '%';
   }
-  addEventListener('scroll', updateProgress, { passive: true });
+  addEventListener('scroll', () => {
+    if (cat && !paused && !reducedMotion.matches) {
+      cat.classList.toggle('is-reversing', scrollY < lastScroll);
+      cat.classList.add('is-scrolling');
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => cat.classList.remove('is-scrolling'), 180);
+    }
+    lastScroll = scrollY;
+    if (!progressFrame) progressFrame = requestAnimationFrame(() => {
+      progressFrame = 0;
+      updateProgress();
+    });
+  }, { passive: true });
   addEventListener('resize', updateProgress, { passive: true });
   if ('ResizeObserver' in window) new ResizeObserver(updateProgress).observe(document.body);
   updateProgress();

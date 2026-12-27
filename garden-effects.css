@@ -151,3 +151,65 @@
   .coffee-button { transition: none; }
   .coffee-button:hover, .coffee-button:active { transform: none; }
 }
+
+/* The cat follows reading progress along the bottom rail. */
+.garden-cat {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  height: 76px;
+  margin: 0;
+  z-index: 12;
+  pointer-events: none;
+  background: linear-gradient(0deg, #bd302715, transparent 75%);
+}
+.garden-cat::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #bd3027 0%, #e89b9c var(--scroll-percent, 0%), #b48e7040 var(--scroll-percent, 0%));
+}
+.garden-cat-scene {
+  position: absolute;
+  left: var(--cat-position, 8px);
+  bottom: 3px;
+  width: clamp(135px, 17vw, 200px);
+  height: auto;
+  transform-origin: center;
+}
+.garden-cat-toggle { top: auto; bottom: 10px; right: 12px; }
+.garden-scroll-label {
+  position: absolute;
+  right: 64px;
+  bottom: 13px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: var(--panel, #fff8ed);
+  font: 10px/1.4 var(--mono, monospace);
+}
+.cat-walk { animation: none; }
+.cat-leg-back, .cat-leg-front { animation: none; }
+.is-scrolling:not(.is-paused) .cat-leg-back { animation: scroll-step-back .34s ease-in-out infinite alternate; }
+.is-scrolling:not(.is-paused) .cat-leg-front { animation: scroll-step-front .34s ease-in-out infinite alternate; }
+.is-reversing .garden-cat-scene { transform: scaleX(-1); }
+.cat-batting-paw, .cat-yarn { animation: none; }
+.is-near-end:not(.is-paused) .cat-batting-paw { animation: end-bat 1.4s ease-in-out infinite; }
+.is-near-end:not(.is-paused) .cat-yarn { animation: end-yarn 1.4s ease-in-out infinite; }
+@keyframes scroll-step-back { from { transform: rotate(-17deg); } to { transform: rotate(17deg); } }
+@keyframes scroll-step-front { from { transform: rotate(17deg); } to { transform: rotate(-17deg); } }
+@keyframes end-bat { 0%, 100% { transform: rotate(0); } 35% { transform: rotate(-28deg); } 55% { transform: rotate(12deg); } }
+@keyframes end-yarn { 0%, 100% { transform: translateX(0) rotate(0); } 55% { transform: translateX(12px) rotate(55deg); } }
+body { padding-bottom: 76px; }
+@media (max-width: 760px) {
+  .garden-cat { position: fixed; inset: auto 0 0; width: 100%; margin: 0; height: 61px; }
+  .garden-cat-toggle { top: auto; right: 8px; bottom: 8px; }
+  .garden-scroll-label { right: 56px; bottom: 11px; }
+  body { padding-bottom: 61px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .garden-cat-scene { left: 8px !important; transform: none !important; }
+  .garden-cat * { animation: none !important; }
+}
